@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.coverage
+htmlcov/
+
+# Runtime state — never publish
+logs/
+data/memory.db
+data/*.db
+*.jsonl
+
+# Secrets and local config
+.env
+.env.*
+*.pem
+*.key
+config.json
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
