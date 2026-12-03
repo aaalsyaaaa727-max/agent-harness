@@ -1,0 +1,57 @@
+{
+  "version": "v9-oss-sample",
+  "note": "示例目录格式：可替换为你的全量双语技能目录 JSON（放置于 ~/workspace/github-skills/ 即可自动被 skill recall 识别）。",
+  "count": 5,
+  "skills": [
+    {
+      "id": "ui-craft-sample",
+      "name": "ui-craft-sample",
+      "category": "前端设计",
+      "func": "设计",
+      "source": "sample/ui-craft",
+      "status": "direct",
+      "description_zh": "现代前端界面设计与排版规范示例技能，涵盖视觉层级、留白与交互细节。",
+      "description_en": "Sample UI/UX design skill covering visual hierarchy, spacing, and interaction polish."
+    },
+    {
+      "id": "threejs-scene-sample",
+      "name": "threejs-scene-sample",
+      "category": "3D与动效",
+      "func": "3D与动效",
+      "source": "sample/threejs-scene",
+      "status": "direct",
+      "description_zh": "Three.js 3D 场景与相机动画构建示例技能，适用于交互式 Web3D 展示。",
+      "description_en": "Sample Three.js 3D scene and camera animation skill for interactive Web3D."
+    },
+    {
+      "id": "api-testing-sample",
+      "name": "api-testing-sample",
+      "category": "测试质检",
+      "func": "测试质检",
+      "source": "sample/api-testing",
+      "status": "direct",
+      "description_zh": "自动化接口契约测试与边界用例生成示例技能。",
+      "description_en": "Sample automated API contract testing and edge-case generation skill."
+    },
+    {
+      "id": "data-pipeline-sample",
+      "name": "data-pipeline-sample",
+      "category": "数据与分析",
+      "func": "数据与分析",
+      "source": "sample/data-pipeline",
+      "status": "direct",
+      "description_zh": "轻量 Python ETL 清洗与 SQLite 分析流水线示例技能。",
+      "description_en": "Sample lightweight Python ETL and SQLite analytics pipeline skill."
+    },
+    {
+      "id": "tech-writing-sample",
+      "name": "tech-writing-sample",
+      "category": "自媒体内容",
+      "func": "自媒体内容",
+      "source": "sample/tech-writing",
+      "status": "direct",
+      "description_zh": "结构化技术文档与开源 README 撰写示例技能。",
+      "description_en": "Sample structured technical documentation and open-source README writing skill."
+    }
+  ]
+}

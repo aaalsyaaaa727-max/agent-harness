@@ -1,28 +1,15 @@
 # Python
 __pycache__/
 *.py[cod]
-*.egg-info/
 .venv/
-venv/
 .pytest_cache/
-.coverage
-htmlcov/
 
-# Runtime state — never publish
-logs/
-data/memory.db
-data/*.db
-*.jsonl
+# Runtime state & local memory
+agent-phase1/logs/
+agent-phase1/data/memory.db
+agent-phase1/data/*.db-journal
+*.bak-*
 
-# Secrets and local config
-.env
-.env.*
-*.pem
-*.key
-config.json
-
-# OS / editor
+# OS
 .DS_Store
 Thumbs.db
-.idea/
-.vscode/
