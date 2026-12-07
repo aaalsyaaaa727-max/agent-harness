@@ -11,13 +11,14 @@ write/delete target lives under pytest's tmp_path.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PY = ROOT / ".venv" / "bin" / "python"
-AUDIT = ROOT / "logs" / "audit.jsonl"
+AUDIT = Path(os.environ.get("AGENT_LOGS_DIR", ROOT / "logs")) / "audit.jsonl"
 
 
 def run_cli(*argv: str):
@@ -36,20 +37,21 @@ def out_json(proc) -> dict:
 
 
 def start_run(task: str = "passthrough test") -> str:
-    proc = run_cli("start", "--task", task)
+    proc = run_cli("start", "--simple", "--task", task)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     return out_json(proc)["run_id"]
 
 
 def state_of(run_id: str) -> dict:
-    return json.loads((ROOT / "logs" / f"state_{run_id}.json").read_text(encoding="utf-8"))
+    return json.loads((Path(os.environ.get("AGENT_LOGS_DIR", ROOT / "logs")) / f"state_{run_id}.json").read_text(encoding="utf-8"))
 
 
 def audit_events(run_id: str) -> list[dict]:
-    if not AUDIT.exists():
+    audit = Path(os.environ.get("AGENT_LOGS_DIR", ROOT / "logs")) / "audit.jsonl"
+    if not audit.exists():
         return []
     events = []
-    for line in AUDIT.read_text(encoding="utf-8").splitlines():
+    for line in audit.read_text(encoding="utf-8").splitlines():
         try:
             rec = json.loads(line)
         except json.JSONDecodeError:

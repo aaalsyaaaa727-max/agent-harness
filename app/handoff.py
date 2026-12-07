@@ -30,7 +30,9 @@ from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 LOGS_DIR = PROJECT_ROOT / "logs"
-HANDOFFS_DIR = LOGS_DIR / "handoffs"
+from .state import logs_dir
+def handoffs_dir() -> Path:
+    return logs_dir() / "handoffs"
 
 MAX_HANDOFFS = 6  # anti-ping-pong budget per run_id
 
@@ -118,16 +120,16 @@ def build_brief(run_id: str, seq: int, packet: HandoffPacket) -> dict:
 
 
 def _handoff_path(run_id: str, seq: int) -> Path:
-    return HANDOFFS_DIR / f"{run_id}_{seq}.json"
+    return handoffs_dir() / f"{run_id}_{seq}.json"
 
 
 def list_handoffs(run_id: str) -> list[dict]:
     """All handoffs for a run, in seq order. Each entry: seq + packet."""
-    if not HANDOFFS_DIR.is_dir():
+    if not handoffs_dir().is_dir():
         return []
     entries: list[dict] = []
     prefix = f"{run_id}_"
-    for path in sorted(HANDOFFS_DIR.glob(f"{run_id}_*.json")):
+    for path in sorted(handoffs_dir().glob(f"{run_id}_*.json")):
         name = path.name
         if not name.startswith(prefix) or not name.endswith(".json"):
             continue
@@ -165,7 +167,7 @@ def create_handoff(run_id: str, raw_packet: object) -> dict:
             "further handoffs rejected (anti-ping-pong budget)",
         )
     seq = len(existing) + 1
-    HANDOFFS_DIR.mkdir(parents=True, exist_ok=True)
+    handoffs_dir().mkdir(parents=True, exist_ok=True)
     record = {
         "run_id": run_id,
         "seq": seq,

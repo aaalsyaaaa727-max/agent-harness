@@ -11,15 +11,16 @@
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PY = ROOT / ".venv" / "bin" / "python"
-TRACE = ROOT / "logs" / "traces.jsonl"
-AUDIT = ROOT / "logs" / "audit.jsonl"
-HANDOFFS = ROOT / "logs" / "handoffs"
+TRACE = Path(os.environ.get("AGENT_LOGS_DIR", ROOT / "logs")) / "traces.jsonl"
+AUDIT = Path(os.environ.get("AGENT_LOGS_DIR", ROOT / "logs")) / "audit.jsonl"
+HANDOFFS = Path(os.environ.get("AGENT_LOGS_DIR", ROOT / "logs")) / "handoffs"
 
 
 def run_cli(*argv: str):
@@ -38,7 +39,7 @@ def out_json(proc) -> dict:
 
 
 def start_run(task: str = "核对退货期并汇总") -> str:
-    proc = run_cli("start", "--task", task)
+    proc = run_cli("start", "--simple", "--task", task)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     return out_json(proc)["run_id"]
 
@@ -118,8 +119,8 @@ def test_01_normal_chain_persists_with_brief_and_records():
     assert p2.returncode == 0, p2.stdout + p2.stderr
     assert out_json(p2)["seq"] == 2
 
-    assert (HANDOFFS / f"{run_id}_1.json").is_file()
-    assert (HANDOFFS / f"{run_id}_2.json").is_file()
+    assert (Path(os.environ["AGENT_LOGS_DIR"]) / "handoffs" / f"{run_id}_1.json").is_file()
+    assert (Path(os.environ["AGENT_LOGS_DIR"]) / "handoffs" / f"{run_id}_2.json").is_file()
 
     proc = run_cli("handoff", "list", run_id)
     assert proc.returncode == 0, proc.stdout
@@ -128,9 +129,9 @@ def test_01_normal_chain_persists_with_brief_and_records():
     assert [h["seq"] for h in listed["handoffs"]] == [1, 2]
     assert listed["handoffs"][0]["packet"]["from_role"] == "coordinator"
 
-    traces = events_for(run_id, TRACE)
+    traces = events_for(run_id, Path(os.environ["AGENT_LOGS_DIR"]) / "traces.jsonl")
     assert len([e for e in traces if e["event"] == "handoff_created"]) == 2
-    audits = events_for(run_id, AUDIT)
+    audits = events_for(run_id, Path(os.environ["AGENT_LOGS_DIR"]) / "audit.jsonl")
     assert len([a for a in audits if a["event"] == "handoff_created"]) == 2
 
 

@@ -27,7 +27,7 @@ LOGS_DIR = PROJECT_ROOT / "logs"
 
 
 def _latest_run_id() -> str | None:
-    files = sorted(LOGS_DIR.glob("state_*.json"), key=lambda p: p.stat().st_mtime)
+    files = sorted(task_state.logs_dir().glob("state_*.json"), key=lambda p: p.stat().st_mtime)
     if not files:
         return None
     return files[-1].name[len("state_"):-len(".json")]
@@ -37,6 +37,7 @@ def build_learn_context(
     query: str | None = None,
     run_id: str | None = None,
     limit: int = 5,
+    scope: str | None = None,
 ) -> dict:
     if limit < 1:
         raise memory_mod.MemoryError("invalid_context", "limit must be >= 1")
@@ -47,13 +48,16 @@ def build_learn_context(
     )
     progress: dict | None = None
     effective_run = run_id or _latest_run_id()
+    effective_scope = scope
     if effective_run:
         state = task_state.load_task_state(effective_run)
         progress = task_state.resume_context(state)
-    memory = memory_mod.build_context(query=query, limit=limit)
+        if effective_scope is None and state.project_scope and state.project_scope != "global":
+            effective_scope = state.project_scope
+    memory = memory_mod.build_context(query=query, limit=limit, scope=effective_scope)
     skills = skills_mod.match_skills(query)
 
-    lines = ["# Learn context (agent-harness starter pack)"]
+    lines = ["# Learn context (agent-phase1 starter pack)"]
     if query:
         lines.append(f"Query: {query}")
     if repo_map:

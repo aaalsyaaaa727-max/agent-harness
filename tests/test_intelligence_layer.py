@@ -44,7 +44,7 @@ def test_01_skill_list_hides_body_load_returns_full():
     summary = out_json(proc)["skills"]
     names = [s["name"] for s in summary]
     assert names == ["code-master", "decision-framework", "deep-analysis",
-                     "idea-to-ship", "ship-code", "ship-content"]
+                     "flagship-craft", "idea-to-ship", "ship-code", "ship-content"]
     assert all(s["trigger"] for s in summary)
     # Discovery must not leak the body: distinctive body phrases
     # from all six SKILL.md files are absent from the list output.

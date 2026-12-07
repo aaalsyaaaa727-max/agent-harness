@@ -19,6 +19,7 @@ from pathlib import Path
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 LOGS_DIR = PROJECT_ROOT / "logs"
+from .state import logs_dir
 
 REVIEWER_TEMPLATE = """# Role
 
@@ -69,10 +70,10 @@ def _load_json(path: Path):
 
 
 def export_review(run_id: str) -> Path:
-    state = _load_json(LOGS_DIR / f"state_{run_id}.json")
-    submission = _load_json(LOGS_DIR / f"submission_{run_id}.json")
+    state = _load_json(logs_dir() / f"state_{run_id}.json")
+    submission = _load_json(logs_dir() / f"submission_{run_id}.json")
     traces: list[dict] = []
-    trace_file = LOGS_DIR / "traces.jsonl"
+    trace_file = logs_dir() / "traces.jsonl"
     if trace_file.is_file():
         for line in trace_file.read_text(encoding="utf-8").splitlines():
             try:
@@ -83,7 +84,7 @@ def export_review(run_id: str) -> Path:
                 traces.append(rec)
 
     task = state.get("task") if isinstance(state, dict) else "(unknown: no state file)"
-    out = LOGS_DIR / f"review_pack_{run_id}.md"
+    out = logs_dir() / f"review_pack_{run_id}.md"
     lines: list[str] = []
     lines.append(f"# Independent Review Pack — run {run_id}")
     lines.append("")

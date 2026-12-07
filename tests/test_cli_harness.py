@@ -8,13 +8,14 @@ failures, the run stays usable, and submit accepts any payload.
 from __future__ import annotations
 
 import json
+import os
 import subprocess
 import sys
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 PY = ROOT / ".venv" / "bin" / "python"
-TRACE = ROOT / "logs" / "traces.jsonl"
+TRACE = Path(os.environ.get("AGENT_LOGS_DIR", ROOT / "logs")) / "traces.jsonl"
 
 
 def run_cli(*argv: str):
@@ -33,16 +34,17 @@ def out_json(proc) -> dict:
 
 
 def start_run(task: str = "退货期是几天？") -> str:
-    proc = run_cli("start", "--task", task)
+    proc = run_cli("start", "--simple", "--task", task)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     return out_json(proc)["run_id"]
 
 
 def trace_events(run_id: str) -> list[dict]:
-    if not TRACE.exists():
+    trace = Path(os.environ.get("AGENT_LOGS_DIR", ROOT / "logs")) / "traces.jsonl"
+    if not trace.exists():
         return []
     events = []
-    for line in TRACE.read_text(encoding="utf-8").splitlines():
+    for line in trace.read_text(encoding="utf-8").splitlines():
         try:
             rec = json.loads(line)
         except json.JSONDecodeError:

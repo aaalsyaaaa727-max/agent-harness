@@ -1,0 +1,190 @@
+{
+  "version": "skill-eval-v2",
+  "description": "Deterministic benchmark for 3-layer skill retrieval & smart picking (positive hits + negative/out-of-domain rejection).",
+  "catalog_fixture": [
+    {
+      "id": "long-form-writer",
+      "name": "long-form-writer",
+      "description": "Write structured long-form articles with sourced facts and polishing.",
+      "description_zh_refined": "撰写结构化长文，核验来源事实并做去水润色。",
+      "description_en_refined": "Write structured long-form articles with sourced facts and polishing.",
+      "category_refined": "自媒体内容",
+      "func": "自媒体内容",
+      "keywords": ["长文", "写作", "润色", "公众号", "article", "long-form"],
+      "source": "benchmark/writing",
+      "status": "direct"
+    },
+    {
+      "id": "react-motion-studio",
+      "name": "react-motion-studio",
+      "description": "Build fluid React UI animations and micro-interactions.",
+      "description_zh_refined": "前端 React 动效与微交互动画设计。",
+      "description_en_refined": "Build fluid React UI animations and micro-interactions with Framer Motion.",
+      "category_refined": "前端设计",
+      "func": "3D与动效",
+      "keywords": ["前端", "react", "动效", "动画", "animation", "motion"],
+      "source": "benchmark/frontend",
+      "status": "direct"
+    },
+    {
+      "id": "data-scientist-ml",
+      "name": "data-scientist-ml",
+      "description": "Statistical modeling, machine learning pipelines, and data analysis.",
+      "description_zh_refined": "数据科学建模、机器学习训练与统计数据分析。",
+      "description_en_refined": "Statistical modeling, machine learning pipelines, pandas and SQL data analysis.",
+      "category_refined": "数据与分析",
+      "func": "数据与分析",
+      "keywords": ["数据科学", "机器学习", "建模", "data-science", "pandas", "sql"],
+      "source": "benchmark/data",
+      "status": "direct"
+    },
+    {
+      "id": "realtime-news-digest",
+      "name": "realtime-news-digest",
+      "description": "Aggregate real-time trending news and hot-topic briefings.",
+      "description_zh_refined": "实时热点新闻抓取、趋势汇总与每日资讯简报。",
+      "description_en_refined": "Aggregate real-time trending news, hot topics, and daily digest briefings.",
+      "category_refined": "自媒体内容",
+      "func": "自媒体内容",
+      "keywords": ["热点", "实时", "新闻", "资讯", "trending", "news", "digest"],
+      "source": "benchmark/news",
+      "status": "direct"
+    },
+    {
+      "id": "threejs-spatial-bg",
+      "name": "threejs-spatial-bg",
+      "description": "Lightweight Three.js WebGL spatial backgrounds for landing pages.",
+      "description_zh_refined": "落地页与空间页面的 Three.js WebGL 轻量化 3D 背景。",
+      "description_en_refined": "Lightweight Three.js WebGL spatial 3D backgrounds for landing pages.",
+      "category_refined": "3D与动效",
+      "func": "3D与动效",
+      "keywords": ["threejs", "webgl", "3d", "空间", "落地页", "landing-page"],
+      "source": "benchmark/3d",
+      "status": "direct"
+    },
+    {
+      "id": "python-scraper-pro",
+      "name": "python-scraper-pro",
+      "description": "Robust web scraping and structured data extraction in Python.",
+      "description_zh_refined": "Python 网页爬虫抓取与结构化数据抽取。",
+      "description_en_refined": "Robust web scraping, crawler pipelines, and structured data extraction in Python.",
+      "category_refined": "开发编程",
+      "func": "开发编程",
+      "keywords": ["爬虫", "抓取", "python", "scraper", "crawler"],
+      "source": "benchmark/python",
+      "status": "direct"
+    },
+    {
+      "id": "xlsx-financial-model",
+      "name": "xlsx-financial-model",
+      "description": "Create styled Excel spreadsheets and financial models with formulas.",
+      "description_zh_refined": "生成带公式和样式的 Excel 表格与财务模型。",
+      "description_en_refined": "Create styled Excel spreadsheets, csv exports, and financial models with formulas.",
+      "category_refined": "办公效率",
+      "func": "办公效率",
+      "keywords": ["表格", "excel", "xlsx", "spreadsheet", "财务"],
+      "source": "benchmark/office",
+      "status": "direct"
+    },
+    {
+      "id": "dup-long-form-copy",
+      "name": "dup-long-form-copy",
+      "description": "Duplicate of long-form-writer.",
+      "description_zh_refined": "撰写结构化长文并润色。",
+      "description_en_refined": "Duplicate of long-form-writer.",
+      "category_refined": "自媒体内容",
+      "func": "自媒体内容",
+      "keywords": ["长文", "写作", "润色"],
+      "duplicate_of": "long-form-writer",
+      "duplicate_action": "drop",
+      "source": "benchmark/dup",
+      "status": "direct"
+    }
+  ],
+  "cases": [
+    {
+      "case_id": "S01",
+      "task": "帮我写一篇深度长文并润色发公众号",
+      "expected_any": ["long-form-writer"],
+      "forbidden_picked": ["data-scientist-ml", "dup-long-form-copy"],
+      "expect_non_empty": true
+    },
+    {
+      "case_id": "S02",
+      "task": "做一个前端 React 动效组件，带丝滑微交互动画",
+      "expected_any": ["react-motion-studio"],
+      "forbidden_picked": ["data-scientist-ml"],
+      "expect_non_empty": true
+    },
+    {
+      "case_id": "S03",
+      "task": "整理今天全网最新热点新闻和实时资讯简报",
+      "expected_any": ["realtime-news-digest"],
+      "forbidden_picked": ["data-scientist-ml"],
+      "expect_non_empty": true
+    },
+    {
+      "case_id": "S04",
+      "task": "用 Python 写一个网页爬虫抓取公开榜单数据",
+      "expected_any": ["python-scraper-pro"],
+      "forbidden_picked": [],
+      "expect_non_empty": true
+    },
+    {
+      "case_id": "S05",
+      "task": "给产品落地页加一个轻量 Three.js WebGL 空间感背景",
+      "expected_any": ["threejs-spatial-bg"],
+      "forbidden_picked": ["data-scientist-ml"],
+      "expect_non_empty": true
+    },
+    {
+      "case_id": "S06",
+      "task": "做一个带公式的 Excel 表格做季度预算模型",
+      "expected_any": ["xlsx-financial-model"],
+      "forbidden_picked": ["realtime-news-digest"],
+      "expect_non_empty": true
+    },
+    {
+      "case_id": "S07",
+      "task": "用 pandas 和 SQL 做用户留存机器学习建模与统计分析",
+      "expected_any": ["data-scientist-ml"],
+      "forbidden_picked": ["realtime-news-digest"],
+      "expect_non_empty": true
+    },
+    {
+      "case_id": "S08",
+      "task": "这个 Python 脚本报错了帮我排查定位 bug 并修复",
+      "expected_any": ["code-master"],
+      "forbidden_picked": ["realtime-news-digest"],
+      "expect_non_empty": true
+    },
+    {
+      "case_id": "S09",
+      "task": "两个架构方案各有利弊帮我做多维度决策权衡",
+      "expected_any": ["decision-framework", "deep-analysis"],
+      "forbidden_picked": ["xlsx-financial-model"],
+      "expect_non_empty": true
+    },
+    {
+      "case_id": "S10",
+      "task": "Build a React animation landing page with motion",
+      "expected_any": ["react-motion-studio"],
+      "forbidden_picked": ["data-scientist-ml"],
+      "expect_non_empty": true
+    },
+    {
+      "case_id": "S11",
+      "task": "今天晚饭吃什么好呢随便推荐两个家常菜",
+      "expected_any": [],
+      "forbidden_picked": ["data-scientist-ml", "react-motion-studio", "python-scraper-pro"],
+      "expect_non_empty": false
+    },
+    {
+      "case_id": "S12",
+      "task": "查一下最近科技热点趋势不要机器学习建模",
+      "expected_any": ["realtime-news-digest"],
+      "forbidden_picked": ["data-scientist-ml"],
+      "expect_non_empty": true
+    }
+  ]
+}

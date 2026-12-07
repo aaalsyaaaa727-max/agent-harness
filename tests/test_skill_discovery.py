@@ -1,6 +1,6 @@
 """Three-layer skill discovery tests (2026-11-30).
 
-Layer A: agent-harness/skills/ (core), Layer B: custom-skills/ (local),
+Layer A: agent-phase1/skills/ (core), Layer B: custom-skills/ (local),
 Layer C: github-skills/ catalog — bilingual JSON overlaid with the
 refined JSON. Field structure used here is the real one, verified
 against the files (not guessed):

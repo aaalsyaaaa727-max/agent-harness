@@ -1,20 +1,39 @@
-"""Structured JSONL tracing. No env vars, no secrets, ever.
+"""Structured JSONL tracing. No env vars, no secrets, ever (v2).
 
 Only validated tool args / final payloads (already schema-checked)
 are written, truncated to 500 chars. Never log os.environ.
+v2 adds POSIX file locking around JSONL appends for parallel safety.
 """
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
+
+try:
+    import fcntl
+except ImportError:  # pragma: no cover
+    fcntl = None  # type: ignore[assignment]
 
 PROJECT_ROOT = Path(__file__).resolve().parent.parent
 LOGS_DIR = PROJECT_ROOT / "logs"
 TRACE_FILE = LOGS_DIR / "traces.jsonl"
 
-MODEL_VERSION = "phase1-local-cli (no external model call; Muse is the brain in chat)"
+
+def logs_dir() -> Path:
+    raw = os.environ.get("AGENT_LOGS_DIR", "").strip()
+    if raw:
+        p = Path(raw).expanduser()
+        return p if p.is_absolute() else PROJECT_ROOT / p
+    return LOGS_DIR
+
+
+def trace_file() -> Path:
+    return logs_dir() / "traces.jsonl"
+
+MODEL_VERSION = "phase1-local-cli-v2 (no external model call; Muse is the brain in chat)"
 
 
 def _safe_args(args: Any) -> Any:
@@ -46,7 +65,7 @@ def append_trace(
     result_doc_ids: list[str] | None = None,
     trace_id_suffix: str | None = None,
 ) -> dict:
-    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+    logs_dir().mkdir(parents=True, exist_ok=True)
     trace_id = f"{run_id}-{step:02d}-{event}"
     if trace_id_suffix:
         trace_id = f"{trace_id}-{trace_id_suffix}"
@@ -64,6 +83,20 @@ def append_trace(
         "model_version": MODEL_VERSION,
         "timestamp": datetime.now(timezone.utc).isoformat(),
     }
-    with TRACE_FILE.open("a", encoding="utf-8") as f:
-        f.write(json.dumps(record, ensure_ascii=False) + "\n")
+    line = json.dumps(record, ensure_ascii=False) + "\n"
+    with trace_file().open("a", encoding="utf-8") as f:
+        if fcntl is not None:
+            try:
+                fcntl.flock(f.fileno(), fcntl.LOCK_EX)
+            except OSError:
+                pass
+        try:
+            f.write(line)
+            f.flush()
+        finally:
+            if fcntl is not None:
+                try:
+                    fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+                except OSError:
+                    pass
     return record

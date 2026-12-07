@@ -40,7 +40,7 @@ def out_json(proc) -> dict:
 
 
 def start_run(task: str = "learn-layer test") -> str:
-    proc = run_cli("start", "--task", task)
+    proc = run_cli("start", "--simple", "--task", task)
     assert proc.returncode == 0, proc.stdout + proc.stderr
     return out_json(proc)["run_id"]
 
@@ -90,7 +90,7 @@ def test_02_skill_three_stage_loading():
     proc = run_cli("skill", "list")
     assert proc.returncode == 0, proc.stdout + proc.stderr
     names = [s["name"] for s in out_json(proc)["skills"]]
-    assert names == ["code-master", "decision-framework", "deep-analysis", "idea-to-ship", "ship-code", "ship-content"]
+    assert names == ["code-master", "decision-framework", "deep-analysis", "flagship-craft", "idea-to-ship", "ship-code", "ship-content"]
     assert "禁止盲猜" not in proc.stdout
     assert "反方视角" not in proc.stdout
     assert "隐性代价" not in proc.stdout
